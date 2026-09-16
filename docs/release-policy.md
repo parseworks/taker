@@ -36,22 +36,9 @@ The `io.github.parseworks.taker.impl` and `io.github.parseworks.taker.internal`
 packages are internal. Users should not depend on them even when classes are
 visible in source form.
 
-## Pre-1.0 Policy
-
-Before the first stable release, API changes are allowed when they make the
-library clearer, safer, or more internally consistent. Prefer making those
-changes before publishing rather than carrying compatibility shims too early.
-
-Even before 1.0, breaking changes should be intentional:
-
-- update `docs/api-contract.md`;
-- update user-facing docs and examples;
-- add or update semantic tests;
-- mention the change in release notes or the changelog.
-
 ## Version Compatibility
 
-After 1.0, use semantic versioning.
+Use semantic versioning.
 
 Patch releases should not:
 

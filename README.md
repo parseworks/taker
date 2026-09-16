@@ -1,10 +1,10 @@
 # Taker: A Fluent Parser Combinator Library for Java
 
-Taker is a lean, powerful, and developer-friendly parser combinator library for Java 21+. It strikes a balance between the purity of functional combinators and the pragmatic performance needs of real-world tooling.
+Taker is a powerful and developer-friendly parser combinator library for Java 21+.
 
 ## Key Features
 
-- **Fluent API**: Highly ergonomic DSL for Java using a functional approach.
+- **Fluent API**: Ergonomic DSL for Java using a functional approach.
 - **N-ary Composition**: Use `.then()` and `ApplyBuilder` to cleanly map multiple values without deep nesting.
 - **Performance-Oriented**: Includes scanner primitives like `Chars.takeWhile`, `collectChars`, `skipWhile`, `countWhile`, `takeUntil`, and `Lexical.regex` for efficient lexing.
 - **Robust Diagnostics**: Source-mapped error snippets with line/column info and "expected vs found" messaging.
