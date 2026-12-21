@@ -22,6 +22,8 @@
 
 package io.github.parseworks.taker;
 
+import io.github.parseworks.taker.results.PartialMatch;
+
 import java.util.*;
 
 /**
@@ -215,7 +217,8 @@ public record ParseDiagnostics(
         Failure<?> current = failure;
         while (current != null) {
             String value = current.expected();
-            if (current.context() && value != null && !value.isBlank()) {
+            // PartialMatch delegates its label to the cause visited on the next iteration.
+            if (!(current instanceof PartialMatch<?>) && current.context() && value != null && !value.isBlank()) {
                 contexts.add(value);
             }
             current = current.cause();

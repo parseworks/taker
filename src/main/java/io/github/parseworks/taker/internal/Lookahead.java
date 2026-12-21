@@ -25,6 +25,7 @@ package io.github.parseworks.taker.internal;
 import io.github.parseworks.taker.CharPredicate;
 import io.github.parseworks.taker.Failure;
 import io.github.parseworks.taker.Result;
+import io.github.parseworks.taker.ResultType;
 import io.github.parseworks.taker.Taker;
 import io.github.parseworks.taker.results.NoMatch;
 
@@ -102,6 +103,9 @@ public final class Lookahead {
                 return result;
             }
             Result<B> peek = lookahead.apply(result.input());
+            if (peek.type() == ResultType.PARTIAL) {
+                return peek.cast();
+            }
             if (!peek.matches()) {
                 return new NoMatch<>(input, "Expected 'peek' to succeed", (Failure<?>) peek);
             }

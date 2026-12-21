@@ -57,6 +57,11 @@ public record PartialMatch<A>(
     }
 
     @Override
+    public boolean context() {
+        return cause.context();
+    }
+
+    @Override
     public List<Failure<A>> combinedFailures() {
         return cause.combinedFailures();
     }

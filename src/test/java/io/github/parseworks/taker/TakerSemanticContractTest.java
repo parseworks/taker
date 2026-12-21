@@ -197,6 +197,51 @@ public class TakerSemanticContractTest {
     }
 
     @Test
+    void choiceKeepsTheCommittedBranchAfterAnEarlierMiss() {
+        var branch = commit(string("ab"));
+        var expected = branch.parse("ax");
+        var actual = string("z").or(branch).parse("ax");
+        assertEquals(expected.diagnostics(), actual.diagnostics());
+    }
+
+    @Test
+    void diagnosticWrappersKeepCommitment() {
+        var branch = commit(string("ab"));
+        assertAll(
+            () -> assertEquals(ResultType.PARTIAL, branch.label("rule").or(string("ax")).parse("ax").type()),
+            () -> assertEquals(ResultType.PARTIAL, branch.expecting("token").or(string("ax")).parse("ax").type())
+        );
+    }
+
+    @Test
+    void committingALabeledParserKeepsContextOutOfExpectations() {
+        var diagnostics = commit(string("ab").label("rule")).parse("ax").diagnostics();
+        assertEquals(List.of("rule"), diagnostics.contexts());
+        assertFalse(diagnostics.expected().contains("rule"));
+    }
+
+    @Test
+    void peekPropagatesCommittedLookaheadLikeOnlyIf() {
+        var check = commit(string("ab"));
+        var result = chr(':').peek(check).or(chr(':')).parse(":ax");
+        assertEquals(ResultType.PARTIAL, result.type());
+        assertEquals(2, result.input().position());
+    }
+
+    @Test
+    void chainsPropagateCommittedFailuresInEveryPosition() {
+        var value = commit(string("ab")).as(1);
+        Taker<BinaryOperator<Integer>> op = commit(string("++")).as(Integer::sum);
+        var chains = List.of(value.chainLeftZeroOrMore(op, 0), value.chainRightZeroOrMore(op, 0),
+            value.chainLeftOneOrMore(op), value.chainRightOneOrMore(op));
+        assertAll(chains.stream().map(chain -> () -> assertAll(
+            () -> assertEquals(ResultType.PARTIAL, chain.parse("ax").type()),
+            () -> assertEquals(ResultType.PARTIAL, chain.parse("ab+x").type()),
+            () -> assertEquals(ResultType.PARTIAL, chain.parse("ab++ax").type())
+        )));
+    }
+
+    @Test
     void sequenceFailureDoesNotBecomePartialUnlessCommitted() {
         Result<String> result = string("ab").thenSkip(chr('c')).parse("abx");
 

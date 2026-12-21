@@ -25,6 +25,7 @@ package io.github.parseworks.taker.parsers;
 import io.github.parseworks.taker.CharPredicate;
 import io.github.parseworks.taker.Input;
 import io.github.parseworks.taker.Result;
+import io.github.parseworks.taker.ResultType;
 import io.github.parseworks.taker.Taker;
 import io.github.parseworks.taker.results.Match;
 import io.github.parseworks.taker.results.NoMatch;
@@ -129,13 +130,12 @@ public class Lexical {
         Objects.requireNonNull(parser, "parser");
         Objects.requireNonNull(ignored, "ignored");
         return new Taker<>(in -> {
-            Input trimmedInput = skipIgnored(in, ignored);
-            Result<A> result = parser.apply(trimmedInput);
-            if (result.matches()) {
-                trimmedInput = skipIgnored(result.input(), ignored);
-                return new Match<>(result.value(), trimmedInput);
+            Result<Void> leading = skipIgnored(in, ignored, null);
+            if (!leading.matches()) {
+                return leading.cast();
             }
-            return result;
+            Result<A> result = parser.apply(leading.input());
+            return result.matches() ? skipIgnored(result.input(), ignored, result.value()) : result;
         });
     }
 
@@ -153,12 +153,15 @@ public class Lexical {
         return in;
     }
 
-    private static Input skipIgnored(Input in, Taker<?> ignored) {
+    private static <A> Result<A> skipIgnored(Input in, Taker<?> ignored, A value) {
         Input current = in;
         while (true) {
             Result<?> result = ignored.apply(current);
+            if (result.type() == ResultType.PARTIAL) {
+                return result.cast();
+            }
             if (!result.matches() || result.input().position() == current.position()) {
-                return current;
+                return new Match<>(value, current);
             }
             current = result.input();
         }

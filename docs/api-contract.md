@@ -262,6 +262,9 @@ failure.
 Use `commit` when a grammar branch has become specific enough that continuing to
 other alternatives would produce a worse error.
 
+Both `expecting` and `label` preserve commitment. A grammar label remains
+context whether it is applied before or after `commit`.
+
 ### `expecting`
 
 `parser.expecting(label)` relabels what the parser expected while preserving the
@@ -363,6 +366,12 @@ alternatives that fold separated values without allocating an intermediate list.
 `foldZeroOrMoreSeparatedByFrom(sep, identitySupplier, accumulator)` are the
 mutable-accumulator forms.
 
+### `chainLeft` and `chainRight`
+
+Both chain directions propagate `PARTIAL` from the first operand, an operator,
+or a later operand. The zero-or-more forms use the identity only when the
+first operand returns `NO_MATCH`.
+
 ### `onlyIf`
 
 `parser.onlyIf(validationParser)` succeeds only when `validationParser` succeeds
@@ -399,7 +408,8 @@ checked or unchecked exceptions on invalid input.
 
 `parser.peek(lookahead)` first applies `parser`. If it succeeds, `lookahead` must
 also succeed at the result input position. The returned value and input position
-are from `parser`; the lookahead result is not consumed.
+are from `parser`; the lookahead result is not consumed. Like `onlyIf`,
+`peek` propagates a committed lookahead failure at its reported position.
 
 ### `recover` and `recoverWith`
 
@@ -466,7 +476,8 @@ code paths that require quiet output.
   including line separators. Use it only when crossing line boundaries is part
   of the grammar.
 - `lexeme(parser, ignored)` repeatedly applies caller-defined ignored input
-  before and after `parser`.
+  before and after `parser`. A committed failure in ignored input propagates
+  in either position, including through `TokensParser.skipping(parser)`.
 - `escapedString(quote, escape, escapes)` parses a quoted string and applies the
   supplied escape replacements.
 

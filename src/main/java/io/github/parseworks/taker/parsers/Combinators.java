@@ -303,11 +303,7 @@ public class Combinators {
                     return result;
                 }
                 
-                // If it's a hard failure (consumed input), stop and return it
                 if (result.type() == ResultType.PARTIAL) {
-                    if (failures != null) {
-                        return new PartialMatch<>(result.input(), new io.github.parseworks.taker.results.NoMatch<>(failures));
-                    }
                     return result;
                 }
 
@@ -530,15 +526,18 @@ public class Combinators {
         Objects.requireNonNull(op, "op");
         return new Taker<>(in -> {
             Result<A> result = parser.apply(in);
+            if (result.type() == ResultType.PARTIAL) return result;
             if (!result.matches()) return new Match<>(identity, in);
             A value = result.value();
             Input current = result.input();
 
             while (true) {
                 Result<java.util.function.BinaryOperator<A>> opResult = op.apply(current);
+                if (opResult.type() == ResultType.PARTIAL) return opResult.cast();
                 if (!opResult.matches()) break;
 
                 Result<A> nextResult = parser.apply(opResult.input());
+                if (nextResult.type() == ResultType.PARTIAL) return nextResult;
                 if (!nextResult.matches()) break;
                 if (nextResult.input().position() <= current.position()) {
                     return new NoMatch<>(current, "operator and parser to consume input during associative chaining");
@@ -571,9 +570,11 @@ public class Combinators {
 
             while (true) {
                 Result<java.util.function.BinaryOperator<A>> opResult = op.apply(current);
+                if (opResult.type() == ResultType.PARTIAL) return opResult.cast();
                 if (!opResult.matches()) break;
 
                 Result<A> nextResult = parser.apply(opResult.input());
+                if (nextResult.type() == ResultType.PARTIAL) return nextResult;
                 if (!nextResult.matches()) break;
                 if (nextResult.input().position() <= current.position()) {
                     return new NoMatch<>(current, "operator and parser to consume input during associative chaining");
@@ -602,6 +603,7 @@ public class Combinators {
         Objects.requireNonNull(op, "op");
         return new Taker<>(in -> {
             Result<A> first = elem.apply(in);
+            if (first.type() == ResultType.PARTIAL) return first;
             if (!first.matches()) return new Match<>(identity, in);
 
             // Collect operator+value pairs left-to-right without recursion
@@ -610,9 +612,11 @@ public class Combinators {
             Input current = first.input();
             while (true) {
                 Result<java.util.function.BinaryOperator<A>> opResult = op.apply(current);
+                if (opResult.type() == ResultType.PARTIAL) return opResult.cast();
                 if (!opResult.matches()) break;
 
                 Result<A> next = elem.apply(opResult.input());
+                if (next.type() == ResultType.PARTIAL) return next;
                 if (!next.matches()) break;
                 if (next.input().position() <= current.position()) {
                     return new NoMatch<>(current, "operator and parser to consume input during associative chaining");
@@ -663,9 +667,11 @@ public class Combinators {
             Input current = first.input();
             while (true) {
                 Result<java.util.function.BinaryOperator<A>> opResult = op.apply(current);
+                if (opResult.type() == ResultType.PARTIAL) return opResult.cast();
                 if (!opResult.matches()) break;
 
                 Result<A> next = elem.apply(opResult.input());
+                if (next.type() == ResultType.PARTIAL) return next;
                 if (!next.matches()) break;
                 if (next.input().position() <= current.position()) {
                     return new NoMatch<>(current, "operator and parser to consume input during associative chaining");

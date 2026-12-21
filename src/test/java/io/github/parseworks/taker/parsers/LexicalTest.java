@@ -295,6 +295,17 @@ public class LexicalTest {
     }
 
     @Test
+    void committedIgnoredInputFailsBeforeAndAfterTokens() {
+        var ignored = Combinators.commit(string("/*").thenSkip(string("*/")));
+        var parser = lexeme(chr('a'), ignored);
+        var token = TokensParser.skipping(ignored).token(chr('a'));
+        assertAll(
+            () -> assertEquals(ResultType.PARTIAL, parser.parse("/*x").type()),
+            () -> assertEquals(ResultType.PARTIAL, token.parse("a/*x").type())
+        );
+    }
+
+    @Test
     void lexemeUsesCallerDefinedIgnoredInput() {
         Taker<Character> parser = lexeme(chr('a'), chr('\t').oneOrMore());
 

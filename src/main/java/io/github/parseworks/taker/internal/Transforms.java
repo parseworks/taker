@@ -25,9 +25,11 @@ package io.github.parseworks.taker.internal;
 import io.github.parseworks.taker.Failure;
 import io.github.parseworks.taker.Located;
 import io.github.parseworks.taker.Result;
+import io.github.parseworks.taker.ResultType;
 import io.github.parseworks.taker.Taker;
 import io.github.parseworks.taker.results.Match;
 import io.github.parseworks.taker.results.NoMatch;
+import io.github.parseworks.taker.results.PartialMatch;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -146,15 +148,7 @@ public final class Transforms {
      * @return a parser with an expected label
      */
     public static <A> Taker<A> expecting(Taker<A> parser, String label) {
-        Objects.requireNonNull(parser, "parser");
-        Objects.requireNonNull(label, "label");
-        return new Taker<>(input -> {
-            Result<A> result = parser.apply(input);
-            if (result.matches()) {
-                return result;
-            }
-            return new NoMatch<>(result.input(), label, (Failure<?>) result);
-        });
+        return relabel(parser, label, false);
     }
 
     /**
@@ -166,6 +160,10 @@ public final class Transforms {
      * @return a labeled parser
      */
     public static <A> Taker<A> label(Taker<A> parser, String label) {
+        return relabel(parser, label, true);
+    }
+
+    private static <A> Taker<A> relabel(Taker<A> parser, String label, boolean context) {
         Objects.requireNonNull(parser, "parser");
         Objects.requireNonNull(label, "label");
         return new Taker<>(input -> {
@@ -173,7 +171,8 @@ public final class Transforms {
             if (result.matches()) {
                 return result;
             }
-            return new NoMatch<>(result.input(), label, (Failure<?>) result, true);
+            var failure = new NoMatch<A>(result.input(), label, (Failure<?>) result, context);
+            return result.type() == ResultType.PARTIAL ? new PartialMatch<>(result.input(), failure) : failure;
         });
     }
 
