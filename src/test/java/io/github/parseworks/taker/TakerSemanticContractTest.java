@@ -351,6 +351,12 @@ public class TakerSemanticContractTest {
     }
 
     @Test
+    void foldedRepetitionStopsBeforeApplyingParserAtEof() {
+        assertEquals(0, pure(1).foldZeroOrMore(0, Integer::sum).parseAll("").value());
+        assertFalse(pure(1).foldOneOrMore(0, Integer::sum).parseAll("").matches());
+    }
+
+    @Test
     void foldZeroOrMoreAccumulatesWithoutRequiringMatches() {
         Result<Integer> result = chr(Character::isDigit)
             .foldZeroOrMore(0, (sum, digit) -> sum + Character.digit(digit, 10))
@@ -479,6 +485,14 @@ public class TakerSemanticContractTest {
         assertTrue(empty.matches());
         assertEquals(0, empty.value());
         assertEquals(0, empty.input().position());
+    }
+
+    @Test
+    void repeatUntilPropagatesCommittedTerminatorFailure() {
+        var end = commit(string("!!"));
+        var result = chr(c -> true).zeroOrMoreUntil(end).parseAll("!x!!");
+        assertEquals(ResultType.PARTIAL, result.type());
+        assertEquals(1, result.input().position());
     }
 
     @Test

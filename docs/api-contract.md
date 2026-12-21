@@ -130,7 +130,7 @@ at EOF. If a parser succeeds but leaves trailing input, `parseAll` returns a
 `stream(Input)` and `iterateParse(Input)` scan through input and yield each
 successful parse. If the parser fails at the current position, scanning advances
 by one character and tries again. Parsers used with these methods must consume
-input on success, or callers risk non-terminating iteration.
+input on success. A zero-width success throws `IllegalStateException`.
 
 ## Core Parser Semantics
 
@@ -319,7 +319,9 @@ Successful repetition returns an unmodifiable list.
 `foldZeroOrMore(identity, accumulator)` and
 `foldOneOrMore(identity, accumulator)` repeat this parser and fold each value
 into an accumulator instead of allocating an
-intermediate list.
+intermediate list. Like `zeroOrMore()` and `oneOrMore()`, they stop before
+applying the repeated parser at EOF. On empty input, the zero-or-more form
+returns the initial value and the one-or-more form fails.
 
 `foldZeroOrMoreFrom(identitySupplier, accumulator)` and
 `foldOneOrMoreFrom(identitySupplier, accumulator)` are the mutable-accumulator forms.
@@ -341,7 +343,8 @@ consecutive characters from the input.
 ### `zeroOrMoreUntil` and `oneOrMoreUntil`
 
 These parsers repeat until the terminator parser succeeds. The terminator is
-consumed when found. If the terminator appears before the minimum count, parsing
+consumed when found. A `PARTIAL` terminator failure immediately stops repetition
+and is returned unchanged. If the terminator appears before the minimum count, parsing
 fails.
 
 ### `oneOrMoreSeparatedBy` and `zeroOrMoreSeparatedBy`
@@ -517,7 +520,8 @@ before and after a raw parser.
 `Csv` and `IsoDates` are convenience parser collections. Their documented edge
 cases are covered by focused tests under `src/test/java/.../parsers`.
 Calendar-validity failures in `IsoDates` return parser failures rather than
-escaping `DateTimeException`.
+escaping `DateTimeException`. `offsetDateTime` accepts `Z` or a signed `HH:mm` or
+`HHmm` offset. Minutes must be 00–59 and the offset must be within ±18:00.
 
 ## Compatibility Rules
 

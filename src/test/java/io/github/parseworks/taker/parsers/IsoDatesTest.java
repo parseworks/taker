@@ -93,5 +93,7 @@ public class IsoDatesTest {
         assertFalse(IsoDates.date.parseAll("2023-02-30").matches());
         assertFalse(IsoDates.localDateTime.parseAll("2023-04-23T25:20:30").matches());
         assertFalse(IsoDates.offsetDateTime.parseAll("2023-04-23T10:20:30+25:00").matches());
+        assertFalse(IsoDates.offsetDateTime.parseAll("2023-04-23T10:20:30+01:75").matches());
+        assertFalse(IsoDates.offsetDateTime.parseAll("2023-04-23T10:20:30-0060").matches());
     }
 }

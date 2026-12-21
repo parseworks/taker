@@ -68,6 +68,9 @@ public final class Repetition {
             while (true) {
                 if (until != null) {
                     Result<?> termRes = until.apply(current);
+                    if (termRes.type() == ResultType.PARTIAL) {
+                        return termRes.cast();
+                    }
                     if (termRes.matches()) {
                         if (count < min) {
                             return new NoMatch<>(
@@ -198,7 +201,7 @@ public final class Repetition {
             Input current = in;
             int count = 0;
 
-            while (true) {
+            while (!current.isEof()) {
                 Result<A> parsed = parser.apply(current);
                 if (!parsed.matches()) {
                     if (parsed.type() == ResultType.PARTIAL) {
@@ -216,6 +219,9 @@ public final class Repetition {
                 current = parsed.input();
                 count++;
             }
+            return count >= min
+                ? new Match<>(accumulated, current)
+                : new NoMatch<>(current, min + " repetitions (end of input reached)");
         });
     }
 

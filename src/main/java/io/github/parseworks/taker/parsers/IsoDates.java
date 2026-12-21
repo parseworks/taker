@@ -96,11 +96,11 @@ public class IsoDates {
                     .thenSkip(chr(':').optional())
                     .then(d2)
                     .map((sign, h, m) -> {
-                        int totalSeconds = (h * 3600 + m * 60) * (sign == '+' ? 1 : -1);
-                        return ZoneOffset.ofTotalSeconds(totalSeconds);
+                        int direction = sign == '+' ? 1 : -1;
+                        return ZoneOffset.ofHoursMinutes(direction * h, direction * m);
                     })), DateTimeException.class, "valid ISO offset");
 
-    /** Matches YYYY-MM-DDTHH:mm:ss[.SSS][Z|[+-]HH:mm] */
+    /** Matches a local date-time followed by Z or a signed HH:mm or HHmm offset with minutes 00–59. */
     public static final Taker<OffsetDateTime> offsetDateTime = attempt(date
             .thenSkip(chr('T').or(chr(' ')))
             .then(timePart)
